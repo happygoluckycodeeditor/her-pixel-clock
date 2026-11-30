@@ -1,6 +1,6 @@
 # Her Pixel Clock
 
-> **A note on how this was made.** Claude (Anthropic's AI) was used to supplement this project: an AI-assisted workflow to be more productive and save time. It was **not** vibe-coded, and Claude did not do everything. I drove the design decisions, test-printed every part, wired it and assembled it myself. **All of the pixel art was drawn completely by hand in Aseprite.**
+> **AI Disclosure:** First and foremost, let me be clear about the use of AI. Some elements of this project were made with the help of Claude (Anthropic's AI). The original designs for the 3D models, the measurements and the concept drawings were made by hand, and the pixel art was drawn by hand in Aseprite. Claude checked the code and helped fix errors in it, and helped create and properly edit the OpenSCAD drawings. I would always encourage people to make their own art and their own designs first, and use AI as a supplement to polish their work. Thank you for understanding.
 
 A 3D-printed desk clock that shows a little pixel-art character living her day, the time, and the weather. It runs on a **Seeed XIAO ESP32-S3** driving a **2.2" ILI9341 TFT**, in a wedge-shaped case you can print on almost any 3D printer. The case is engraved "HerClock V1".
 
@@ -161,19 +161,25 @@ arduino-cli upload -p <port> --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi clock_cod
 
 Every sprite and scene in this clock was **drawn by hand in Aseprite**. The animation frames were then converted into the RLE data in `her_scenes.h` by a small generator script that is not part of this repo, so please treat `her_scenes.h` as generated output (don't hand-edit it).
 
-The Aseprite source files and GIFs will be added to [`sprites/`](sprites/README.md) later.
+The animated GIFs of every scene are in [`sprites/`](sprites/README.md).
 
 ### Scenes
 
 There are 7 scenes, each a small looping animation. The in-code order is `HER_NIGHT, HER_MORNING, HER_STUDY, HER_EVENING, HER_RAIN, HER_WEEKEND_PARK, HER_WEEKEND_GAME`.
 
-<!-- TODO: GIF of sleeping (night) scene -->
-<!-- TODO: GIF of good-morning scene -->
-<!-- TODO: GIF of study-mode scene -->
-<!-- TODO: GIF of evening scene -->
-<!-- TODO: GIF of rainy-day (umbrella) scene -->
-<!-- TODO: GIF of weekend (park) scene -->
-<!-- TODO: GIF of game-time scene -->
+<table>
+<tr>
+<td align="center"><img src="sprites/gf_night.gif" width="160" alt="Night scene"><br><b>Night</b><br><sub>23:00-06:00</sub></td>
+<td align="center"><img src="sprites/gf_morning.gif" width="160" alt="Morning scene"><br><b>Morning</b><br><sub>06:00-09:00</sub></td>
+<td align="center"><img src="sprites/gf_study.gif" width="160" alt="Study scene"><br><b>Study</b><br><sub>Weekdays 09:00-18:00</sub></td>
+<td align="center"><img src="sprites/gf_evening.gif" width="160" alt="Evening scene"><br><b>Evening</b><br><sub>18:00-23:00</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="sprites/gf_rain.gif" width="160" alt="Rain scene"><br><b>Rain</b><br><sub>When raining, while awake</sub></td>
+<td align="center"><img src="sprites/gf_weekend_park.gif" width="160" alt="Weekend park scene"><br><b>Weekend park</b><br><sub>Sat/Sun 09:00-13:00</sub></td>
+<td align="center"><img src="sprites/gf_weekend_game.gif" width="160" alt="Weekend game scene"><br><b>Weekend game</b><br><sub>Sat/Sun 13:00-18:00</sub></td>
+</tr>
+</table>
 <!-- TODO: screenshot / photo of the weather screen -->
 
 ## The case (OpenSCAD)
@@ -252,7 +258,7 @@ openscad -o cad/stl/main_body.stl --backend=manifold -D 'part="body"' cad/case.s
 │   ├── build-log.md           <- the build, phase by phase
 │   ├── firmware.md            <- code deep dive and diagrams
 │   └── images/                <- wiring diagram, photos, renders
-└── sprites/README.md          <- Aseprite files and GIFs will be added here
+└── sprites/                   <- hand-drawn scene GIFs (Aseprite exports)
 ```
 
 ## Credits and tools

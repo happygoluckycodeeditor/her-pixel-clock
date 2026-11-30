@@ -2,10 +2,22 @@
 
 Every sprite and scene in the clock was **drawn completely by hand in Aseprite**.
 
-The **Aseprite source files (`.aseprite`) and the animated GIFs will be added to this folder later.**
+The animated GIFs of all 7 scenes are in this folder (exported from Aseprite, shown here at 3x).
 
 <!-- TODO: add the .aseprite files here -->
-<!-- TODO: add one GIF per scene: night, morning, study, evening, rain, weekend_park, weekend_game -->
+<table>
+<tr>
+<td align="center"><img src="gf_night.gif" width="160" alt="Night scene"><br><b>Night</b><br><sub>23:00-06:00</sub></td>
+<td align="center"><img src="gf_morning.gif" width="160" alt="Morning scene"><br><b>Morning</b><br><sub>06:00-09:00</sub></td>
+<td align="center"><img src="gf_study.gif" width="160" alt="Study scene"><br><b>Study</b><br><sub>Weekdays 09:00-18:00</sub></td>
+<td align="center"><img src="gf_evening.gif" width="160" alt="Evening scene"><br><b>Evening</b><br><sub>18:00-23:00</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="gf_rain.gif" width="160" alt="Rain scene"><br><b>Rain</b><br><sub>When raining, while awake</sub></td>
+<td align="center"><img src="gf_weekend_park.gif" width="160" alt="Weekend park scene"><br><b>Weekend park</b><br><sub>Sat/Sun 09:00-13:00</sub></td>
+<td align="center"><img src="gf_weekend_game.gif" width="160" alt="Weekend game scene"><br><b>Weekend game</b><br><sub>Sat/Sun 13:00-18:00</sub></td>
+</tr>
+</table>
 
 ## How the art gets into the clock
 
