@@ -6,10 +6,13 @@ A 3D-printed desk clock that shows a little pixel-art character living her day, 
 
 This was my first hardware project, so this repo is written for beginners: it explains what we did, what went wrong, and how we fixed it.
 
-<!-- TODO: add photo of finished clock (hero image) -->
+<img src="docs/images/finished_front.jpg" alt="The finished clock on my desk, showing the study-mode scene, the time and the weather" width="480">
+
+*The finished clock: study-mode scene, the time, and the weather (12°C).*
+
 <!-- TODO: add a short GIF of the clock running (scene + time) -->
 
-![3D render of the finished case](docs/images/render_assembly.png)
+<img src="docs/images/render_assembly.png" alt="3D render of the finished case" width="480">
 
 *Render of the case with stand-ins for the screen and button (made in OpenSCAD, not a photo).*
 
@@ -109,7 +112,11 @@ Prototype on a breadboard (the screen is showing the WiFi setup page):
 
 ![Breadboard prototype](docs/images/prototype_breadboard.jpg)
 
-<!-- TODO: add a photo of the finished perfboard wiring (front and back) -->
+Inside the finished clock (lid off). The XIAO sits on the 4 x 6 cm perfboard on the floor, the USB-C cable comes out of the back, and the two white blocks are the threaded posts the thumb screws go into:
+
+<img src="docs/images/finished_inside.jpg" alt="Inside the finished clock with the lid off: perfboard, XIAO, wires and the two threaded posts" width="480">
+
+<!-- TODO: add a close-up of the perfboard wiring (front and back) -->
 
 ## How the code works
 

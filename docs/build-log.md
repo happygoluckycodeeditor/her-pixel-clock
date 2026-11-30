@@ -176,6 +176,8 @@ Because a failed print costs hours, we scripted checks and re-ran them after eve
 
 **Challenge.** Bambu Studio reported **"1 non-manifold edge"**. Two solids only touched exactly along a line (the lid lip on the cut line, and the screw-tip chamfer), so the model was not a clean solid.
 
+<img src="images/bambu_non_manifold_error.png" alt="Bambu Studio error: 1 non-manifold edge on lid.stl" width="420">
+
 **Solution.** Always **overlap unioned parts by at least 0.5 mm**, never exact contact or a shared coplanar face.
 
 ![Exploded view](images/render_exploded.png)
@@ -186,11 +188,18 @@ Because a failed print costs hours, we scripted checks and re-ran them after eve
 
 **What we did.** Printed the main body, the lid and 2 thumb screws in PLA on a Bambu A1 Mini.
 
+The plan in Bambu Studio. The thin tree supports along the side walls hold up the button-strip posts, which stick out from the inside of the sloped front:
+
+<img src="images/slicer_tree_supports.png" alt="Bambu Studio preview of the main body with tree supports inside" width="640">
+
 **Challenge.** The slicer's **tree supports** for the 4 button-strip posts grew up from the tops of the **perfboard standoffs**, and one of those supports **snapped mid-print**. I kept printing anyway and the case survived.
+
+<img src="images/print_snapped_support.jpg" alt="Main body mid-print: a tangle of snapped support on top of a perfboard standoff" width="420">
+
+*Mid-print: the tangle on the standoff at the top left is the support that snapped.*
 
 **Solution / recommendation.** Use **"Support on build plate only"**, or design features that are self-supporting. (Supports used in my print: tree/auto, for the top edge of the glass window and the 5 mm strip of top.)
 
-<!-- TODO: photo of the main body just off the printer -->
 <!-- TODO: photo/GIF of the thumb screws going in -->
 
 ---
@@ -201,11 +210,20 @@ Because a failed print costs hours, we scripted checks and re-ran them after eve
 
 **Challenge 1: pin stubs.** The display's **header-pin solder stubs stick out of the FRONT of the red board**, next to the glass. With only a 1 mm screen face they hit the plastic, so the board could not sit flat. **I cut a slot by hand** to make room.
 
+<img src="images/hand_cut_pin_slot.jpg" alt="Front of the printed case with a hand-cut slot beside the glass showing the red board and pin stubs" width="420">
+
+*The hand-cut slot on the right of the glass. You can see the red board and the pin stubs through it.*
+
 **Solution: a cover strip.** `cad/cover_strip.scad` is a printed cover that hides the slot. It went through iterations:
 
-1. A strip that was glued on.
-2. My sketch of a **rectangle with 2 holes**, held by the two right-hand screen bolts.
-3. A **flat** version with **head recesses**, so the short screws still reach the nut, printed at **0.12 mm layers** (so the thin parts get enough layers).
+1. Claude's first idea: a strip with ends scooped round the screw heads, glued or taped on. Not what I wanted, so it was never printed.
+2. My sketch of a **rectangle with 2 holes**, held by the two right-hand screen bolts:
+
+   <img src="images/cover_strip_sketch.png" alt="My sketch: a long rectangle with a hole near each end" width="120">
+
+3. A **flat** version with **head recesses**, so the short screws still reach the nut. It's printed at **0.12 mm layers** so the thin parts under the screw heads get 5 layers instead of 3. The first version of this would have printed with its thin ends hanging in mid-air, which showed up when I checked it in the slicer. It was fixed before printing.
+
+   <img src="images/slicer_012_layers.png" alt="Bambu Studio set to 0.12 mm layer height for the cover strip" width="640">
 
 **The model has since been updated** with that pad built into the case itself (a raised pad on the outside of the face, with a hollow behind it for the pin stubs), so a new print does not need the slot or the strip. `cover_strip.stl` stays in the repo as the retrofit.
 
@@ -213,8 +231,9 @@ Because a failed print costs hours, we scripted checks and re-ran them after eve
 
 **Challenge 2: tricky assembly.** Holding tiny nuts with fingers in tight spots was fiddly. See [lessons learned](../README.md#lessons-learned).
 
-<!-- TODO: photo of the finished clock from the front -->
-<!-- TODO: photo of the inside with the perfboard and wires -->
+The finished clock, with the cover strip fitted on the right of the glass:
+
+<img src="images/finished_front.jpg" alt="Finished clock from the front with the cover strip fitted" width="420"> <img src="images/finished_inside.jpg" alt="Inside the finished clock with the lid off" width="420">
 <!-- TODO: GIF of the finished clock running -->
 
 ---
