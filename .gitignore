@@ -1,0 +1,6 @@
+# Originals contain GPS EXIF data - never commit
+reference photos/
+
+.DS_Store
+.claude/
+*.local.*

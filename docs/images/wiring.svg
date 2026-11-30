@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="640" fill="#ffffff"/>
+<text x="450" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">Her Pixel Clock - wiring</text>
+<text x="450" y="56" text-anchor="middle" font-size="13" fill="#555">XIAO ESP32-S3 to the 2.2" ILI9341 SPI TFT, plus one push button. Wires drawn in the TFT pin order.</text>
+<rect x="60" y="80" width="250" height="420" rx="12" fill="#f3f3f3" stroke="#333" stroke-width="2"/>
+<text x="185" y="108" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">XIAO ESP32-S3</text>
+<text x="185" y="126" text-anchor="middle" font-size="12" fill="#555">(pins shown in wiring order, not board order)</text>
+<rect x="590" y="80" width="250" height="420" rx="12" fill="#fde8e8" stroke="#a11" stroke-width="2"/>
+<text x="715" y="108" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">2.2" TFT (ILI9341)</text>
+<text x="715" y="126" text-anchor="middle" font-size="12" fill="#555">8-hole connector onto the header pins</text>
+<text x="80" y="170" font-size="12" fill="#666">power, 3.3 V</text>
+<text x="285" y="170" text-anchor="end" font-size="15" font-weight="bold" fill="#222">3V3</text>
+<circle cx="310" cy="165" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="165" x2="583" y2="165" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="165" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="170" font-size="15" font-weight="bold" fill="#222">VCC</text>
+<text x="80" y="214" font-size="12" fill="#666">ground</text>
+<text x="285" y="214" text-anchor="end" font-size="15" font-weight="bold" fill="#222">GND</text>
+<circle cx="310" cy="209" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="209" x2="583" y2="209" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="209" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="214" font-size="15" font-weight="bold" fill="#222">GND</text>
+<text x="80" y="258" font-size="12" fill="#666">chip select</text>
+<text x="285" y="258" text-anchor="end" font-size="15" font-weight="bold" fill="#222">D1</text>
+<circle cx="310" cy="253" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="253" x2="583" y2="253" stroke="#2a7bd6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="253" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="258" font-size="15" font-weight="bold" fill="#222">CS</text>
+<text x="80" y="302" font-size="12" fill="#666">reset</text>
+<text x="285" y="302" text-anchor="end" font-size="15" font-weight="bold" fill="#222">D2</text>
+<circle cx="310" cy="297" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="297" x2="583" y2="297" stroke="#8a4fd6" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="297" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="302" font-size="15" font-weight="bold" fill="#222">RESET</text>
+<text x="80" y="346" font-size="12" fill="#666">data / command</text>
+<text x="285" y="346" text-anchor="end" font-size="15" font-weight="bold" fill="#222">D3</text>
+<circle cx="310" cy="341" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="341" x2="583" y2="341" stroke="#d68a1a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="341" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="346" font-size="15" font-weight="bold" fill="#222">DC / RS</text>
+<text x="80" y="390" font-size="12" fill="#666">SPI data</text>
+<text x="285" y="390" text-anchor="end" font-size="15" font-weight="bold" fill="#222">D10</text>
+<circle cx="310" cy="385" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="385" x2="583" y2="385" stroke="#1f9d55" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="385" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="390" font-size="15" font-weight="bold" fill="#222">SDI (MOSI)</text>
+<text x="80" y="434" font-size="12" fill="#666">SPI clock</text>
+<text x="285" y="434" text-anchor="end" font-size="15" font-weight="bold" fill="#222">D8</text>
+<circle cx="310" cy="429" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="429" x2="583" y2="429" stroke="#c2185b" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="429" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="434" font-size="15" font-weight="bold" fill="#222">SCK</text>
+<text x="80" y="478" font-size="12" fill="#666">power, 3.3 V</text>
+<text x="285" y="478" text-anchor="end" font-size="15" font-weight="bold" fill="#222">3V3</text>
+<circle cx="310" cy="473" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<line x1="317" y1="473" x2="583" y2="473" stroke="#d32f2f" stroke-width="4" stroke-linecap="round"/>
+<circle cx="590" cy="473" r="7" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="608" y="478" font-size="15" font-weight="bold" fill="#222">LED (backlight)</text>
+<text x="450" y="152" text-anchor="middle" font-size="12" fill="#d32f2f">3V3 only - never 5V</text>
+<text x="450" y="463" text-anchor="middle" font-size="12" fill="#d32f2f">LED shares the same 3V3 pin (split the wire)</text>
+<rect x="60" y="510" width="400" height="100" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="110" cy="560" r="22" fill="#d32f2f" stroke="#7a1a1a" stroke-width="2"/>
+<text x="150" y="548" font-size="15" font-weight="bold" fill="#222">Push button (12 x 12 mm tactile)</text>
+<text x="150" y="568" font-size="13" fill="#444">one leg to XIAO D0 (uses the internal pull-up)</text>
+<text x="150" y="586" font-size="13" fill="#444">other leg to GND</text>
+<text x="715" y="516" text-anchor="middle" font-size="11" fill="#777">SDO and the SD-card pins are not connected</text>
+<rect x="500" y="530" width="340" height="60" fill="#fffbe6" stroke="#d6b656"/>
+<text x="670" y="555" text-anchor="middle" font-size="13" fill="#333">The connector only works one way round.</text>
+<text x="670" y="575" text-anchor="middle" font-size="13" fill="#333">Flipped = screen stays completely dark.</text>
+</svg>
