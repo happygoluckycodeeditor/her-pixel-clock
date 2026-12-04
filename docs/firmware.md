@@ -67,7 +67,7 @@ flowchart TD
     M -- "no" --> D{"before 18:00?"}
     D -- "no" --> EVE["Evening"]
     D -- "yes" --> W{"weekend?"}
-    W -- "no" --> STUDY["Study mode"]
+    W -- "no" --> STUDY["Work mode"]
     W -- "yes" --> H{"before 13:00?"}
     H -- "yes" --> PARK["Weekend, park"]
     H -- "no" --> GAME["Game time"]
@@ -83,7 +83,7 @@ Rain overrides everything except sleeping. The progress bar under the clock show
 
 `fetchWeather()` calls [Open-Meteo](https://open-meteo.com/) over HTTPS (with `setInsecure()`, which is fine for public weather data) for the current temperature, feels-like, humidity, wind, weather code and a 4-day forecast, and parses it with ArduinoJson v7. Weather codes become one of 7 animated 16 x 16 icons (sun, partly cloudy, cloud, fog, rain, snow, thunder). It refreshes every 15 minutes and retries every minute until the first success.
 
-Remember the location settings: `LATITUDE` / `LONGITUDE`, and the **timezone in two places** (`TIMEZONE` for NTP and `timezone=Asia%2FTokyo` in the URL).
+The location comes from the IP address: at boot, `fetchLocation()` asks ip-api.com (plain HTTP, no key) for the city, latitude, longitude and UTC offset, saves them in flash (`Preferences` namespace `"loc"`), and sets the clock's time zone. The weather request uses `timezone=auto`, and its `utc_offset_seconds` re-sets the time zone on every refresh, so daylight-saving changes are picked up within 15 minutes. If the lookup fails, the last saved place is used (or the `FALLBACK_*` values, Tokyo), and it is retried before the next weather fetch.
 
 ## WiFi setup (captive portal)
 

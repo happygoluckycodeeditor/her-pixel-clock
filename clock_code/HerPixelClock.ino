@@ -8,7 +8,7 @@
 
      every day   23:00-06:00  sleeping
                  06:00-09:00  good morning (coffee)
-     weekdays    09:00-18:00  study mode (laptop + lamp)
+     weekdays    09:00-18:00  work mode (laptop + lamp)
      Sat / Sun   09:00-13:00  weekend (ice cream in the park)
                  13:00-18:00  game time
      every day   18:00-23:00  evening (phone + hearts)
@@ -52,10 +52,16 @@ const char *SETUP_AP_NAME = "HerClock-Setup";
 const uint32_t LONG_PRESS_MS = 5000;                 // hold this long to open WiFi setup
 const uint32_t PORTAL_TIMEOUT_MS = 5UL * 60 * 1000;  // retry saved WiFi after 5 min in setup
 
-const char *CITY_NAME = "TOKYO";      // shown on the weather screen (A-Z only)
-const float LATITUDE = 35.68;         // change to your neighbourhood if you like
-const float LONGITUDE = 139.77;
-const char *TIMEZONE = "JST-9";       // Japan time
+// Location is found automatically from your internet connection's IP address
+// (looked up at every boot), so the weather, city name and time zone follow the
+// clock wherever it's plugged in. It's your internet provider's location, so it
+// can be a nearby town rather than your exact street.
+// These are only used until the first lookup works (after that, the last place
+// found is remembered in flash).
+const char *FALLBACK_CITY = "TOKYO";
+const float FALLBACK_LAT = 35.68;
+const float FALLBACK_LON = 139.77;
+const long FALLBACK_UTC_OFFSET = 9 * 3600;  // seconds ahead of UTC (Japan = +9 h)
 
 const uint32_t AUTO_RETURN_MS = 30000;               // weather screen -> clock after 30 s (0 = never)
 const uint32_t WEATHER_EVERY_MS = 15UL * 60 * 1000;  // refresh weather every 15 min
@@ -150,6 +156,13 @@ struct Weather {
 } wx;
 uint32_t lastWeatherTry = 0;
 bool weatherEverTried = false;
+
+// where the clock is (filled in by fetchLocation)
+char cityName[25] = "";
+float latitude = FALLBACK_LAT, longitude = FALLBACK_LON;
+long utcOffset = FALLBACK_UTC_OFFSET;
+char tzString[24] = "UTC0";
+bool locationOk = false;  // true once the IP lookup has worked this boot
 
 // ================== PIXEL FONT (3x5) ==================
 const Glyph FONT[] = {
@@ -446,7 +459,7 @@ const int ART_X = 22, ART_Y = 50;  // where the 128x128 scene goes
 const SceneStyle STYLE[HER_SCENE_COUNT] = {
   {"SLEEPING", C_PURPLE, rgb(60, 50, 120)},
   {"GOOD MORNING", C_ORANGE, rgb(120, 76, 20)},
-  {"STUDY MODE", C_GREEN, rgb(20, 90, 50)},
+  {"WORK MODE", C_GREEN, rgb(20, 90, 50)},
   {"EVENING", C_PINK, rgb(110, 40, 76)},
   {"RAINY DAY", C_BLUE, rgb(30, 70, 120)},
   {"WEEKEND", C_ORANGE, rgb(120, 76, 20)},
@@ -546,7 +559,7 @@ void renderWeather(const tm &t) {
   drawFrameBorder();
   char buf[24];
 
-  drawText(CITY_NAME, 16, 12, 2, C_TEXT);
+  drawText(cityName[0] ? cityName : FALLBACK_CITY, 16, 12, 2, C_TEXT);
   if (!wx.valid) {
     drawTextC("NO WEATHER YET", SCR_W / 2, 40, 2, C_TEXT);
     drawTextC(WiFi.status() == WL_CONNECTED ? "FETCHING..." : "CHECK WIFI", SCR_W / 2, 58, 2, C_DIM);
@@ -606,6 +619,8 @@ void drawTransitionMask() {
 }
 
 // ================== WEATHER FETCH ==================
+void applyUtcOffset(long sec);  // defined below, in LOCATION FROM IP ADDRESS
+
 bool fetchWeather() {
   if (WiFi.status() != WL_CONNECTED) return false;
   char url[420];
@@ -613,8 +628,8 @@ bool fetchWeather() {
            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m"
            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-           "&timezone=Asia%%2FTokyo&forecast_days=4&wind_speed_unit=ms",
-           LATITUDE, LONGITUDE);
+           "&timezone=auto&forecast_days=4&wind_speed_unit=ms",
+           latitude, longitude);
 
   WiFiClientSecure client;
   client.setInsecure();  // fine for public weather data
@@ -635,6 +650,12 @@ bool fetchWeather() {
   if (err) {
     Serial.printf("[weather] JSON error: %s\n", err.c_str());
     return false;
+  }
+  // Open-Meteo knows the local time zone for these coordinates, including summer
+  // time, so this keeps the clock right when daylight saving starts or ends.
+  if (doc["utc_offset_seconds"].is<long>()) {
+    long off = doc["utc_offset_seconds"];
+    if (off != utcOffset) applyUtcOffset(off);
   }
   JsonObject cur = doc["current"];
   wx.temp = cur["temperature_2m"] | 0.0f;
@@ -660,6 +681,92 @@ bool fetchWeather() {
   return true;
 }
 
+// ================== LOCATION FROM IP ADDRESS ==================
+// Sets the clock's time zone from "seconds ahead of UTC".
+void applyUtcOffset(long sec) {
+  utcOffset = sec;
+  long o = -sec;  // POSIX TZ strings count the other way round: UTC+9 is written "UTC-9"
+  char sign = o < 0 ? '-' : '+';
+  if (o < 0) o = -o;
+  snprintf(tzString, sizeof(tzString), "UTC%c%ld:%02ld", sign, o / 3600, (o % 3600) / 60);
+  setenv("TZ", tzString, 1);
+  tzset();
+  Serial.printf("[location] time zone %s\n", tzString);
+}
+
+// The pixel font only has A-Z, so turn e.g. "Zürich" into "ZURICH" and drop
+// any other non-English letters.
+void toPlainText(const char *in, char *out, size_t n) {
+  // what U+00C0..U+00FF (À..ÿ) look like without their accents
+  static const char LATIN1[] = "AAAAAAACEEEEIIIIDNOOOOO OUUUUYTSAAAAAAACEEEEIIIIDNOOOOO OUUUUYTY";
+  size_t j = 0;
+  for (const uint8_t *p = (const uint8_t *)in; *p && j + 1 < n; p++) {
+    if (*p < 0x80) {
+      out[j++] = *p;
+    } else if (*p == 0xC3 && (p[1] & 0xC0) == 0x80) {
+      out[j++] = LATIN1[p[1] & 0x3F];
+      p++;
+    } else if (*p >= 0xC0) {
+      while ((p[1] & 0xC0) == 0x80) p++;  // skip the rest of this letter
+    }
+  }
+  out[j] = 0;
+}
+
+void loadLocation() {
+  Preferences prefs;
+  if (prefs.begin("loc", true)) {  // false = nothing saved yet, keep the fallback
+    strlcpy(cityName, prefs.getString("city", FALLBACK_CITY).c_str(), sizeof(cityName));
+    latitude = prefs.getFloat("lat", FALLBACK_LAT);
+    longitude = prefs.getFloat("lon", FALLBACK_LON);
+    utcOffset = prefs.getLong("off", FALLBACK_UTC_OFFSET);
+    prefs.end();
+  }
+  applyUtcOffset(utcOffset);
+}
+
+void saveLocation() {
+  Preferences prefs;
+  prefs.begin("loc", false);
+  prefs.putString("city", cityName);
+  prefs.putFloat("lat", latitude);
+  prefs.putFloat("lon", longitude);
+  prefs.putLong("off", utcOffset);
+  prefs.end();
+}
+
+// Asks ip-api.com where this internet connection is. Free, no key needed.
+// (Its free tier is plain http, which is fine: nothing private is sent.)
+bool fetchLocation() {
+  if (WiFi.status() != WL_CONNECTED) return false;
+  WiFiClient client;
+  HTTPClient http;
+  http.setTimeout(8000);
+  if (!http.begin(client, "http://ip-api.com/json/?fields=status,city,lat,lon,offset")) return false;
+  int status = http.GET();
+  if (status != 200) {
+    Serial.printf("[location] HTTP %d\n", status);
+    http.end();
+    return false;
+  }
+  String body = http.getString();
+  http.end();
+
+  JsonDocument doc;
+  if (deserializeJson(doc, body) || strcmp(doc["status"] | "", "success") != 0) {
+    Serial.println("[location] lookup failed");
+    return false;
+  }
+  toPlainText(doc["city"] | "", cityName, sizeof(cityName));
+  latitude = doc["lat"] | FALLBACK_LAT;
+  longitude = doc["lon"] | FALLBACK_LON;
+  applyUtcOffset(doc["offset"] | FALLBACK_UTC_OFFSET);
+  locationOk = true;
+  saveLocation();
+  Serial.printf("[location] %s (%.2f, %.2f)\n", cityName, latitude, longitude);
+  return true;
+}
+
 void maybeUpdateWeather() {
   uint32_t now = millis();
   uint32_t wait = wx.valid ? WEATHER_EVERY_MS : 60000;  // retry every minute until it works
@@ -667,6 +774,7 @@ void maybeUpdateWeather() {
   if (WiFi.status() != WL_CONNECTED) return;
   weatherEverTried = true;
   lastWeatherTry = now;
+  if (!locationOk) fetchLocation();  // boot lookup failed: try again first
   fetchWeather();
 }
 
@@ -908,6 +1016,7 @@ void setup() {
   if (sentFrame) memset(sentFrame, 0xA5, SCR_W * SCR_H * 2);  // force the first full push
 
   loadWifi();
+  loadLocation();  // last place found (or the fallback) until the lookup below answers
   bool heldAtBoot = digitalRead(BUTTON_PIN) == LOW;  // button held while plugging in = setup
   if (savedSsid.isEmpty() || heldAtBoot) runSetupPortal(!savedSsid.isEmpty());
 
@@ -921,7 +1030,9 @@ void setup() {
   if (WiFi.status() == WL_CONNECTED) {
     Serial.print("WiFi OK, IP: ");
     Serial.println(WiFi.localIP());
-    configTzTime(TIMEZONE, "ntp.nict.jp", "pool.ntp.org", "time.google.com");
+    renderBoot("FINDING LOCATION");
+    fetchLocation();
+    configTzTime(tzString, "pool.ntp.org", "time.google.com", "time.cloudflare.com");
     start = millis();
     while (time(nullptr) < 1700000000 && millis() - start < 10000) {
       renderBoot("SYNCING TIME");

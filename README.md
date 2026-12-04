@@ -25,7 +25,7 @@ This was my first hardware project, so this repo is written for beginners: it ex
 |---|---|
 | Every day 23:00-06:00 | Sleeping |
 | Every day 06:00-09:00 | Good morning (coffee) |
-| Weekdays 09:00-18:00 | Study mode (laptop + lamp) |
+| Weekdays 09:00-18:00 | Work mode (laptop + lamp) |
 | Sat / Sun 09:00-13:00 | Weekend (ice cream in the park) |
 | Sat / Sun 13:00-18:00 | Game time |
 | Every day 18:00-23:00 | Evening (phone + hearts) |
@@ -151,11 +151,7 @@ arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi clock_code
 arduino-cli upload -p <port> --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi clock_code
 ```
 
-**Settings you probably need to change** (all near the top of the sketch):
-
-- `LATITUDE` / `LONGITUDE`: the defaults are generic central-Tokyo values.
-- **Timezone appears in two places** and you must change both: `TIMEZONE` (a POSIX string like `"JST-9"`, used for the clock) **and** `timezone=Asia%2FTokyo` inside the weather URL in `fetchWeather()`.
-- `CITY_NAME`: shown on the weather screen (letters A-Z only).
+**Location is automatic.** At every boot the clock asks [ip-api.com](https://ip-api.com/) where its internet connection is, and uses that city, its coordinates and its time zone for the clock and the weather. The place is remembered in flash, and Open-Meteo's answer keeps the time zone right through daylight-saving changes. It's your internet provider's location, so it may be a nearby town. `FALLBACK_CITY` / `FALLBACK_LAT` / `FALLBACK_LON` / `FALLBACK_UTC_OFFSET` near the top of the sketch (Tokyo) are only used until the first lookup works.
 
 ## The art (Aseprite)
 
@@ -227,7 +223,7 @@ openscad -o cad/stl/main_body.stl --backend=manifold -D 'part="body"' cad/case.s
 - **Print small test pieces first** (a screen plate, the USB corner, the thread). Each one cost minutes and saved a full re-print.
 - **Buy M3 x 8** for the screen. M3 x 6 only reaches about 3 turns into the nut.
 - If the picture is upside down, set **`SCREEN_ROTATION` to 3**.
-- Change **`LATITUDE`/`LONGITUDE`** and **both timezone spots** (`TIMEZONE` and the `timezone=` in the API URL).
+- Location and time zone come from the IP address automatically; the `FALLBACK_*` settings only matter if that lookup has never worked.
 - Enable **OPI PSRAM** in the Arduino IDE, or the screen will not start.
 - Power VCC and LED from **3V3**, never 5V.
 - Use **tree supports carefully**, or "support on build plate only" (see the build log).
